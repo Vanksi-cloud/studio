@@ -78,7 +78,7 @@ export default function Home() {
     if (devotional) {
       sendMessage(`What more can you tell me about ${devotional.topic}?`);
     }
-  }, [sendMessage, devotional]);
+  }, [devotional, sendMessage]);
 
   useEffect(() => {
     const fetchDevotional = async () => {
@@ -100,7 +100,7 @@ export default function Home() {
     if (devotional) {
         setMessages([createInitialMessage(devotional, handleAskAboutDevotional)])
     }
-  }, [devotional, handleAskAboutDevotional])
+  }, [devotional, handleAskAboutDevotional]);
 
   const selectTopic = useCallback(
     async (topic: string) => {
