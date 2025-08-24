@@ -1,3 +1,4 @@
+
 "use client";
 
 import { handleAskQuestion, handleSummarizeTopic, handleGenerateDevotional } from '@/app/actions';
@@ -25,8 +26,32 @@ const createInitialMessage = (devotional: Devotional, onAsk: () => void): Messag
     content: <DailyDevotional devotional={devotional} onAsk={onAsk} />,
 });
 
+const LoadingMessage: Message = {
+    id: 'loading-devotional',
+    role: 'system',
+    content: (
+        <Card>
+            <CardHeader>
+                <Skeleton className="h-6 w-1/2" />
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2 mt-2" />
+                </div>
+            </CardContent>
+            <CardFooter>
+                <Skeleton className="h-10 w-48" />
+            </CardFooter>
+        </Card>
+    )
+};
+
+
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([LoadingMessage]);
   const [isLoading, setIsLoading] = useState(false);
   const [devotional, setDevotional] = useState<Devotional | null>(null);
   const { toast } = useToast();
@@ -85,22 +110,18 @@ export default function Home() {
         const response = await handleGenerateDevotional();
         if(response.success && response.data) {
             setDevotional(response.data);
+            setMessages([createInitialMessage(response.data, handleAskAboutDevotional)]);
         } else {
             toast({
                 variant: 'destructive',
                 title: 'Error',
                 description: response.error || 'Failed to load devotional.',
             });
+            setMessages([]); // Clear loading message on error
         }
     }
     fetchDevotional();
-  }, [toast]);
-
-  useEffect(() => {
-    if (devotional) {
-        setMessages([createInitialMessage(devotional, handleAskAboutDevotional)])
-    }
-  }, [devotional, handleAskAboutDevotional]);
+  }, [toast, handleAskAboutDevotional]);
 
   const selectTopic = useCallback(
     async (topic: string) => {
@@ -111,7 +132,9 @@ export default function Home() {
         role: 'system',
         content: `Exploring the topic: ${topic}`,
       };
-      addMessage(systemMessage);
+      // remove first message if it is the loading message
+      setMessages((prev) => prev[0].id === 'loading-devotional' ? [systemMessage] : [...prev, systemMessage]);
+
       setIsLoading(true);
 
       const response = await handleSummarizeTopic({ topic });
@@ -167,42 +190,11 @@ export default function Home() {
             </SidebarContent>
           </Sidebar>
           <SidebarInset>
-            {messages.length === 0 && (
-                 <div className="flex h-full flex-1 flex-col">
-                     <div className="flex-1">
-                        <div className="container mx-auto max-w-4xl space-y-8 p-4 md:p-6">
-                            <Card>
-                                <CardHeader>
-                                    <Skeleton className="h-6 w-1/2" />
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="space-y-4">
-                                        <Skeleton className="h-4 w-full" />
-                                        <Skeleton className="h-4 w-full" />
-                                        <Skeleton className="h-4 w-3/4" />
-                                        <Skeleton className="h-4 w-1/2 mt-2" />
-                                    </div>
-                                </CardContent>
-                                <CardFooter>
-                                    <Skeleton className="h-10 w-48" />
-                                </CardFooter>
-                            </Card>
-                        </div>
-                     </div>
-                      <div className="border-t bg-card/50">
-                        <div className="container mx-auto max-w-4xl p-4 md:p-6">
-                            <Skeleton className="h-20 w-full" />
-                        </div>
-                    </div>
-                </div>
-            )}
-            {messages.length > 0 && (
-                <ChatInterface
-                    messages={messages}
-                    isLoading={isLoading}
-                    onSendMessage={sendMessage}
-                />
-            )}
+            <ChatInterface
+                messages={messages}
+                isLoading={isLoading}
+                onSendMessage={sendMessage}
+            />
           </SidebarInset>
         </div>
       </div>
