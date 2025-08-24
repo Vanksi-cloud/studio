@@ -1,6 +1,7 @@
 'use server';
 
 import { askEllenGWhiteQuestion } from '@/ai/flows/generate-answer';
+import { generateDevotional } from '@/ai/flows/generate-devotional';
 import { summarizeTopic } from '@/ai/flows/summarize-topic';
 import { z } from 'zod';
 
@@ -39,3 +40,13 @@ export async function handleSummarizeTopic(input: { topic: string }) {
     return { success: false, error: 'An error occurred while summarizing the topic.' };
   }
 }
+
+export async function handleGenerateDevotional() {
+    try {
+      const result = await generateDevotional();
+      return { success: true, data: result };
+    } catch (error) {
+      console.error('handleGenerateDevotional Error:', error);
+      return { success: false, error: 'An error occurred while generating the devotional.' };
+    }
+  }

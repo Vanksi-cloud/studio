@@ -1,8 +1,8 @@
 "use client";
 
-import { handleAskQuestion, handleSummarizeTopic } from '@/app/actions';
+import { handleAskQuestion, handleSummarizeTopic, handleGenerateDevotional } from '@/app/actions';
 import { ChatInterface, type Message } from '@/components/chat-interface';
-import { DailyDevotional } from '@/components/daily-devotional';
+import { DailyDevotional, Devotional } from '@/components/daily-devotional';
 import { LoginButton } from '@/components/login-button';
 import { TopicExplorer } from '@/components/topic-explorer';
 import {
@@ -13,25 +13,22 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Book, Menu, MessageSquare } from 'lucide-react';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 
-const initialDevotional = {
-  quote: "Prayer is the opening of the heart to God as to a friend. Not that it is necessary in order to make known to God what we are, but in order to enable us to receive Him. Prayer does not bring God down to us, but brings us up to Him.",
-  citation: "Steps to Christ, p. 93",
-  topic: "Prayer"
-};
-
-const initialMessage: Message = {
-  id: 'initial-devotional',
-  role: 'system',
-  content: <DailyDevotional devotional={initialDevotional} />,
-};
+const createInitialMessage = (devotional: Devotional, onAsk: () => void): Message => ({
+    id: 'initial-devotional',
+    role: 'system',
+    content: <DailyDevotional devotional={devotional} onAsk={onAsk} />,
+});
 
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([initialMessage]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [devotional, setDevotional] = useState<Devotional | null>(null);
   const { toast } = useToast();
 
   const addMessage = (message: Message) => {
@@ -76,6 +73,34 @@ export default function Home() {
     },
     [isLoading, toast]
   );
+  
+  const handleAskAboutDevotional = useCallback(() => {
+    if (devotional) {
+      sendMessage(`What more can you tell me about ${devotional.topic}?`);
+    }
+  }, [sendMessage, devotional]);
+
+  useEffect(() => {
+    const fetchDevotional = async () => {
+        const response = await handleGenerateDevotional();
+        if(response.success && response.data) {
+            setDevotional(response.data);
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: response.error || 'Failed to load devotional.',
+            });
+        }
+    }
+    fetchDevotional();
+  }, [toast]);
+
+  useEffect(() => {
+    if (devotional) {
+        setMessages([createInitialMessage(devotional, handleAskAboutDevotional)])
+    }
+  }, [devotional, handleAskAboutDevotional])
 
   const selectTopic = useCallback(
     async (topic: string) => {
@@ -109,13 +134,6 @@ export default function Home() {
     },
     [isLoading, toast]
   );
-  
-  const handleAskAboutDevotional = useCallback(() => {
-    sendMessage(`What more can you tell me about ${initialDevotional.topic}?`);
-  }, [sendMessage]);
-
-  // Update the initial message to pass the handler
-  initialMessage.content = <DailyDevotional devotional={initialDevotional} onAsk={handleAskAboutDevotional} />;
 
   return (
     <SidebarProvider>
@@ -149,11 +167,42 @@ export default function Home() {
             </SidebarContent>
           </Sidebar>
           <SidebarInset>
-            <ChatInterface
-              messages={messages}
-              isLoading={isLoading}
-              onSendMessage={sendMessage}
-            />
+            {messages.length === 0 && (
+                 <div className="flex h-full flex-1 flex-col">
+                     <div className="flex-1">
+                        <div className="container mx-auto max-w-4xl space-y-8 p-4 md:p-6">
+                            <Card>
+                                <CardHeader>
+                                    <Skeleton className="h-6 w-1/2" />
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="space-y-4">
+                                        <Skeleton className="h-4 w-full" />
+                                        <Skeleton className="h-4 w-full" />
+                                        <Skeleton className="h-4 w-3/4" />
+                                        <Skeleton className="h-4 w-1/2 mt-2" />
+                                    </div>
+                                </CardContent>
+                                <CardFooter>
+                                    <Skeleton className="h-10 w-48" />
+                                </CardFooter>
+                            </Card>
+                        </div>
+                     </div>
+                      <div className="border-t bg-card/50">
+                        <div className="container mx-auto max-w-4xl p-4 md:p-6">
+                            <Skeleton className="h-20 w-full" />
+                        </div>
+                    </div>
+                </div>
+            )}
+            {messages.length > 0 && (
+                <ChatInterface
+                    messages={messages}
+                    isLoading={isLoading}
+                    onSendMessage={sendMessage}
+                />
+            )}
           </SidebarInset>
         </div>
       </div>

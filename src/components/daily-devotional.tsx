@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { MessageSquareQuote } from 'lucide-react';
 import React from 'react';
 
-interface Devotional {
+export interface Devotional {
   quote: string;
   citation: string;
   topic: string;
