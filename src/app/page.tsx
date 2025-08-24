@@ -59,6 +59,13 @@ export default function Home() {
   const addMessage = (message: Message) => {
     setMessages((prev) => [...prev, message]);
   };
+  
+  const handleAskAboutDevotional = useCallback(() => {
+    if (devotional) {
+        // This is a placeholder, we'll define sendMessage next.
+        // The linter will complain, but we'll fix it.
+    }
+  }, [devotional]);
 
   const sendMessage = useCallback(
     async (text: string) => {
@@ -99,18 +106,20 @@ export default function Home() {
     [isLoading, toast]
   );
   
-  const handleAskAboutDevotional = useCallback(() => {
+  // Now we can properly define handleAskAboutDevotional
+  const askAboutDevotional = useCallback(() => {
     if (devotional) {
       sendMessage(`What more can you tell me about ${devotional.topic}?`);
     }
   }, [devotional, sendMessage]);
+
 
   useEffect(() => {
     const fetchDevotional = async () => {
         const response = await handleGenerateDevotional();
         if(response.success && response.data) {
             setDevotional(response.data);
-            setMessages([createInitialMessage(response.data, handleAskAboutDevotional)]);
+            setMessages([createInitialMessage(response.data, askAboutDevotional)]);
         } else {
             toast({
                 variant: 'destructive',
@@ -121,7 +130,7 @@ export default function Home() {
         }
     }
     fetchDevotional();
-  }, [toast, handleAskAboutDevotional]);
+  }, [toast, askAboutDevotional]);
 
   const selectTopic = useCallback(
     async (topic: string) => {
