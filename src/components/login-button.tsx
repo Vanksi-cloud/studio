@@ -11,10 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { LogIn, LogOut, User } from 'lucide-react';
+import { LoginDialog } from './login-dialog';
+import { useState } from 'react';
 
 export function LoginButton() {
-  const { user, loading, signInWithGoogle, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   if (loading) {
     return <div className="h-10 w-24 animate-pulse rounded-md bg-muted" />;
@@ -22,10 +26,20 @@ export function LoginButton() {
 
   if (!user) {
     return (
-      <Button onClick={signInWithGoogle}>
-        <LogIn className="mr-2 h-4 w-4" />
-        Login
-      </Button>
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogTrigger asChild>
+          <Button>
+            <LogIn className="mr-2 h-4 w-4" />
+            Login / Sign Up
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Authentication</DialogTitle>
+          </DialogHeader>
+          <LoginDialog onLoginSuccess={() => setIsDialogOpen(false)} />
+        </DialogContent>
+      </Dialog>
     );
   }
 
@@ -44,7 +58,7 @@ export function LoginButton() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.displayName}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>

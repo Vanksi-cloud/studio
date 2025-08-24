@@ -3,26 +3,22 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged,
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
-import app from '@/lib/firebase';
+import { auth, signInWithEmail, signUpWithEmail, firebaseSignOut } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import type { LoginCredentials, SignUpCredentials } from '@/lib/types';
+
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
+  signIn: (credentials: LoginCredentials) => Promise<void>;
+  signUp: (credentials: SignUpCredentials) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -37,17 +33,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const signInWithGoogle = async () => {
+  const signIn = async (credentials: LoginCredentials) => {
     setLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error("Error signing in with Google: ", error);
+      await signInWithEmail(credentials.email, credentials.password);
+    } catch (error: any) {
+      console.error("Error signing in: ", error);
       toast({
         variant: 'destructive',
         title: 'Authentication Error',
-        description: 'Failed to sign in with Google. Please try again.',
+        description: error.message || 'Failed to sign in. Please check your credentials.',
       });
+      // Rethrow to be caught in the form
+      throw error;
+    } finally {
+       // onAuthStateChanged will handle setting the user and loading state
+    }
+  };
+
+  const signUp = async (credentials: SignUpCredentials) => {
+    setLoading(true);
+    try {
+      await signUpWithEmail(credentials.email, credentials.password);
+    } catch (error: any) {
+      console.error("Error signing up: ", error);
+      toast({
+        variant: 'destructive',
+        title: 'Sign Up Error',
+        description: error.message || 'Failed to create an account. Please try again.',
+      });
+       // Rethrow to be caught in the form
+       throw error;
     } finally {
       // onAuthStateChanged will handle setting the user and loading state
     }
@@ -55,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
-      await firebaseSignOut(auth);
+      await firebaseSignOut();
     } catch (error) {
         console.error("Error signing out: ", error);
         toast({
@@ -67,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signInWithGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
