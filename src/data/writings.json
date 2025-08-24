@@ -1,0 +1,35 @@
+[
+  {
+    "book_title": "Steps to Christ",
+    "book_abbr": "SC",
+    "chapter_title": "The Sinner’s Need of Christ",
+    "paragraph_text": "Man was originally endowed with noble powers and a well-balanced mind. He was perfect in his being, and in harmony with God. His thoughts were pure, his aims holy. But through disobedience, his powers were perverted, and selfishness took the place of love.",
+    "page_number": 17,
+    "publication_year": 1892,
+    "categories": ["salvation", "sin", "human nature"],
+    "scripture_refs": ["Romans 5:12"],
+    "embedding_vector": []
+  },
+  {
+    "book_title": "Steps to Christ",
+    "book_abbr": "SC",
+    "chapter_title": "The Privilege of Prayer",
+    "paragraph_text": "Prayer is the opening of the heart to God as to a friend. Not that it is necessary in order to make known to God what we are, but in order to enable us to receive Him. Prayer does not bring God down to us, but brings us up to Him.",
+    "page_number": 93,
+    "publication_year": 1892,
+    "categories": ["prayer", "devotion"],
+    "scripture_refs": ["Philippians 4:6"],
+    "embedding_vector": []
+  },
+  {
+    "book_title": "The Ministry of Healing",
+    "book_abbr": "MH",
+    "chapter_title": "Diet and Health",
+    "paragraph_text": "Grains, fruits, nuts, and vegetables constitute the diet chosen for us by our Creator. These foods, prepared in as simple and natural a manner as possible, are the most healthful and nourishing.",
+    "page_number": 296,
+    "publication_year": 1905,
+    "categories": ["health", "diet", "vegetarianism"],
+    "scripture_refs": ["Genesis 1:29"],
+    "embedding_vector": []
+  }
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "email": "test@example.com",
+    "bookmarks": [
+      {
+        "quote_id": "writings_001",
+        "saved_on": "2025-08-23T10:00:00Z"
+      }
+    ],
+    "preferences": {
+      "daily_notifications": true,
+      "voice_mode": false
+    }
+  }
+]

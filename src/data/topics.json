@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Prayer",
+    "description": "Guidance and encouragement on communion with God.",
+    "related_books": ["Steps to Christ", "Testimonies for the Church"],
+    "sample_refs": ["SC 93", "1T 161"]
+  },
+  {
+    "name": "Health & Diet",
+    "description": "Counsels on health reform, vegetarianism, and temperance.",
+    "related_books": ["The Ministry of Healing", "Counsels on Diet and Foods"],
+    "sample_refs": ["MH 296", "CD 421"]
+  },
+  {
+    "name": "Education",
+    "description": "The principles of true Christian education for children and youth.",
+    "related_books": ["Education", "Fundamentals of Christian Education"],
+    "sample_refs": ["Ed 13", "FE 57"]
+  }
+]
