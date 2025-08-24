@@ -3,6 +3,7 @@
 import { handleAskQuestion, handleSummarizeTopic } from '@/app/actions';
 import { ChatInterface, type Message } from '@/components/chat-interface';
 import { DailyDevotional } from '@/components/daily-devotional';
+import { LoginButton } from '@/components/login-button';
 import { TopicExplorer } from '@/components/topic-explorer';
 import {
   Sidebar,
@@ -127,6 +128,7 @@ export default function Home() {
             <MessageSquare className="h-6 w-6" />
             <h1 className="font-headline text-xl font-bold">Ellen's Insights</h1>
           </div>
+          <LoginButton />
         </header>
 
         <div className="flex flex-1 overflow-hidden">
